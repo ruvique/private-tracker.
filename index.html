@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101218">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Private Tracker">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Private Tracker</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101218;--panel:#1b1f29;--panel2:#242a36;--text:#f4f6fb;--muted:#9ba4b5;--accent:#8be7bd;--line:#303746;--danger:#ff7777}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input,textarea{font:inherit} button{cursor:pointer}
+    .app{max-width:760px;margin:auto;min-height:100dvh;padding:env(safe-area-inset-top) 16px calc(88px + env(safe-area-inset-bottom))}
+    header{padding:24px 2px 18px;display:flex;align-items:center;justify-content:space-between}
+    h1{font-size:27px;margin:0;font-weight:800;letter-spacing:-.7px} .sub{color:var(--muted);font-size:13px;margin-top:5px}
+    .privacy{font-size:11px;color:var(--accent);border:1px solid #345b4b;padding:7px 10px;border-radius:20px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:12px 0 18px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+    .metric-label{color:var(--muted);font-size:13px}.metric{font-size:31px;font-weight:800;margin-top:8px;letter-spacing:-1px}
+    .section-title{font-size:18px;font-weight:750;margin:22px 2px 12px}
+    .primary{border:0;background:var(--accent);color:#0b1711;font-weight:800;border-radius:15px;padding:16px;width:100%;margin:2px 0 8px}
+    .secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 13px}
+    .entry{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px;margin:9px 0}
+    .entry-mark{width:4px;align-self:stretch;background:var(--accent);border-radius:8px}
+    .entry-main{min-width:0;flex:1}.entry-name{font-weight:700;overflow-wrap:anywhere}.entry-date{font-size:12px;color:var(--muted);margin-top:4px}.entry-note{font-size:12px;color:var(--muted);margin-top:4px}
+    .entry-count{font-weight:800;color:var(--accent);white-space:nowrap}
+    nav{position:fixed;bottom:0;left:0;right:0;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:#151922ed;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+    .nav-inner{width:min(760px,100%);display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+    .nav-btn{background:transparent;border:0;color:var(--muted);padding:8px 2px;border-radius:12px;font-size:11px}
+    .nav-btn span{display:block;font-size:20px;margin-bottom:3px}.nav-btn.active{color:var(--accent);background:#26352f}
+    .view{display:none}.view.active{display:block}
+    .field{display:block;margin:13px 0}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:7px}
+    input,textarea{width:100%;background:#11151d;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:13px;outline:none}
+    input:focus,textarea:focus{border-color:var(--accent)} textarea{min-height:76px;resize:vertical}
+    .form-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+    .row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+    .empty{color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:15px;padding:18px;font-size:14px;line-height:1.5}
+    .rank{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px;margin:8px 0}
+    .rank-num{color:var(--accent);font-weight:800;width:22px}.rank-name{flex:1;overflow-wrap:anywhere}.rank-count{color:var(--muted);font-weight:700}
+    .small{font-size:12px;color:var(--muted);line-height:1.5}.toolbar{display:flex;justify-content:space-between;align-items:center;margin:15px 0 8px}
+    .danger{color:var(--danger);border-color:#653a42}
+    .hidden{display:none!important}
+    #lock{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;align-items:center;justify-content:center;padding:25px}
+    .lockbox{width:min(380px,100%);text-align:center}.lockbox .lockicon{font-size:44px;margin-bottom:16px}
+    .toast{position:fixed;left:50%;bottom:calc(95px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#e8fff3;color:#0b1711;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:700;z-index:30;display:none;max-width:90%;text-align:center}
+    @media(min-width:600px){.app{padding-left:24px;padding-right:24px}.grid{gap:14px}.card{padding:20px}}
+  </style>
+</head>
+<body>
+  <div id="lock">
+    <div class="lockbox">
+      <div class="lockicon">🔒</div>
+      <h1>Private Tracker</h1>
+      <p class="sub" style="font-size:15px;margin:12px 0 22px">Личный трекер. Данные хранятся в этом браузере на устройстве.</p>
+      <div id="pinSetup" class="hidden">
+        <p class="small">Создай PIN-код из 4–8 цифр для защиты записей.</p>
+        <input id="newPin" type="password" inputmode="numeric" maxlength="8" placeholder="Новый PIN-код">
+        <button class="primary" style="margin-top:12px" id="savePin">Установить PIN</button>
+        <button class="secondary" id="skipPin">Продолжить без PIN</button>
+      </div>
+      <div id="pinEnter" class="hidden">
+        <p class="small">Введи PIN-код для входа.</p>
+        <input id="enterPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN-код">
+        <button class="primary" style="margin-top:12px" id="unlockBtn">Разблокировать</button>
+        <p id="pinError" class="small" style="color:var(--danger)"></p>
+      </div>
+      <div id="noPin" class="hidden">
+        <p class="small">Защита PIN отключена. Можно включить её в настройках.</p>
+        <button class="primary" id="enterApp">Открыть приложение</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="app">
+    <header>
+      <div><h1>Private Tracker</h1><div class="sub" id="todayLabel"></div></div>
+      <div class="privacy">● ЛОКАЛЬНО</div>
+    </header>
+
+    <section id="home" class="view active">
+      <div class="grid">
+        <div class="card"><div class="metric-label">Всего</div><div class="metric" id="totalMetric">0</div></div>
+        <div class="card"><div class="metric-label">За 7 дней</div><div class="metric" id="weekMetric">0</div></div>
+        <div class="card"><div class="metric-label">За 30 дней</div><div class="metric" id="monthMetric">0</div></div>
+        <div class="card"><div class="metric-label">Записей</div><div class="metric" id="recordsMetric">0</div></div>
+      </div>
+      <button class="primary" data-go="add">＋ Добавить запись</button>
+      <div class="section-title">Последние записи</div>
+      <div id="recentList"></div>
+      <p class="small" style="margin-top:18px">Записи не отправляются на сервер. Не очищай данные Safari, если хочешь сохранить историю.</p>
+    </section>
+
+    <section id="add" class="view">
+      <div class="section-title">Новая запись</div>
+      <div class="form-card">
+        <div class="field"><label for="entryDate">Дата и время</label><input id="entryDate" type="datetime-local"></div>
+        <div class="field"><label for="entryCount">Количество</label><input id="entryCount" type="number" min="1" max="99" value="1" inputmode="numeric"></div>
+        <div class="field"><label for="entryActress">Имя актрисы (необязательно)</label><input id="entryActress" type="text" maxlength="80" placeholder="Например, имя или псевдоним"></div>
+        <div class="field"><label for="entryNote">Заметка (необязательно)</label><textarea id="entryNote" maxlength="500" placeholder="Личная заметка"></textarea></div>
+        <button class="primary" id="saveEntry">Сохранить запись</button>
+      </div>
+    </section>
+
+    <section id="history" class="view">
+      <div class="toolbar"><div class="section-title" style="margin:0">История</div><button class="secondary" id="exportBtn">Экспорт JSON</button></div>
+      <div id="historyList"></div>
+    </section>
+
+    <section id="stats" class="view">
+      <div class="section-title">Статистика</div>
+      <div class="card">
+        <div class="metric-label">За всё время</div><div class="metric" id="statsTotal">0</div>
+        <div class="small">Подсчёт по сохранённым записям</div>
+      </div>
+      <div class="section-title">По периодам</div>
+      <div id="periodStats"></div>
+      <div class="section-title">Часто выбираемые актрисы</div>
+      <div id="actressRank"></div>
+    </section>
+
+    <section id="sites" class="view">
+      <div class="section-title">Любимые сайты</div>
+      <div class="form-card">
+        <div class="field"><label for="siteName">Название</label><input id="siteName" type="text" maxlength="80" placeholder="Название сайта"></div>
+        <div class="field"><label for="siteUrl">Адрес сайта</label><input id="siteUrl" type="url" inputmode="url" maxlength="500" placeholder="https://example.com"></div>
+        <button class="primary" id="saveSite">＋ Добавить в каталог</button>
+        <p class="small">Сохраняются только название и ссылка. Добавляй адреса вручную. Список остаётся в локальном хранилище этого браузера.</p>
+      </div>
+      <div class="toolbar"><div class="section-title" style="margin:0">Мой каталог</div><span class="small" id="siteCount">0 сайтов</span></div>
+      <div id="siteList"></div>
+    </section>
+
+    <section id="settings" class="view">
+      <div class="section-title">Настройки</div>
+      <div class="form-card">
+        <p style="font-weight:700;margin-top:0">Конфиденциальность</p>
+        <p class="small">Данные хранятся локально в хранилище браузера на этом устройстве. Приложение не использует аккаунты, аналитику или серверную синхронизацию.</p>
+        <button class="secondary" id="changePin" style="width:100%;margin:8px 0">Настроить PIN-код</button>
+        <button class="secondary danger" id="deleteAll" style="width:100%;margin:8px 0">Удалить все записи</button>
+        <p class="small">Для переноса данных используй «Экспорт JSON» на вкладке «История». Файл можно сохранить в приложении «Файлы».</p>
+      </div>
+      <div class="section-title">Установка на iPhone</div>
+      <div class="form-card small">Открой сайт в Safari → нажми «Поделиться» → «На экран Домой» → «Добавить». После первого открытия приложение сможет работать офлайн, если сайт размещён на HTTPS и сервис-воркер установлен.</div>
+    </section>
+  </main>
+
+  <nav><div class="nav-inner">
+    <button class="nav-btn active" data-tab="home"><span>⌂</span>Главная</button>
+    <button class="nav-btn" data-tab="add"><span>＋</span>Добавить</button>
+    <button class="nav-btn" data-tab="history"><span>▤</span>История</button>
+    <button class="nav-btn" data-tab="stats"><span>▥</span>Статистика</button>
+    <button class="nav-btn" data-tab="sites"><span>☆</span>Сайты</button>
+  </div></nav>
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const KEY = 'privateTracker.entries.v1';
+  const PIN_KEY = 'privateTracker.pin.v1';
+  const SITES_KEY = 'privateTracker.sites.v1';
+  let entries = [];
+  let sites = [];
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const load = () => { try { entries = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { entries = []; } };
+  const save = () => localStorage.setItem(KEY, JSON.stringify(entries));
+  const loadSites = () => { try { sites = JSON.parse(localStorage.getItem(SITES_KEY) || '[]'); } catch { sites = []; } };
+  const saveSites = () => localStorage.setItem(SITES_KEY, JSON.stringify(sites));
+  const sum = arr => arr.reduce((n,e) => n + Number(e.count || 0), 0);
+  const dateText = value => new Date(value).toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short'});
+  const withinDays = n => entries.filter(e => Date.now() - new Date(e.date).getTime() <= n*86400000);
+  function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300);}
+  function entryHTML(e){
+    return `<article class="entry"><div class="entry-mark"></div><div class="entry-main"><div class="entry-name">${esc(e.actress || 'Актриса не указана')}</div><div class="entry-date">${dateText(e.date)}</div>${e.note?`<div class="entry-note">${esc(e.note)}</div>`:''}</div><div class="entry-count">×${Number(e.count)}</div><button class="secondary" aria-label="Удалить запись" data-delete="${e.id}" style="padding:8px 10px">✕</button></article>`;
+  }
+  function render(){
+    entries.sort((a,b)=>new Date(b.date)-new Date(a.date));
+    $('totalMetric').textContent=sum(entries);
+    $('weekMetric').textContent=sum(withinDays(7));
+    $('monthMetric').textContent=sum(withinDays(30));
+    $('recordsMetric').textContent=entries.length;
+    $('statsTotal').textContent=sum(entries);
+    $('recentList').innerHTML=entries.length?entries.slice(0,4).map(entryHTML).join(''):'<div class="empty">Записей пока нет. Добавь первую, чтобы начать вести статистику.</div>';
+    $('historyList').innerHTML=entries.length?entries.map(entryHTML).join(''):'<div class="empty">История пока пуста.</div>';
+    const periods=[['За 7 дней',7],['За 30 дней',30],['За 90 дней',90],['За год',365]];
+    $('periodStats').innerHTML=periods.map(([label,n])=>`<div class="rank"><div class="rank-name">${label}</div><div class="rank-count">${sum(withinDays(n))}</div></div>`).join('');
+    const grouped={};
+    entries.forEach(e=>{const name=(e.actress||'').trim();if(name)grouped[name]=(grouped[name]||0)+Number(e.count||0);});
+    const ranking=Object.entries(grouped).sort((a,b)=>b[1]-a[1]);
+    $('actressRank').innerHTML=ranking.length?ranking.map(([name,count],i)=>`<div class="rank"><div class="rank-num">${i+1}.</div><div class="rank-name">${esc(name)}</div><div class="rank-count">${count}</div></div>`).join(''):'<div class="empty">Рейтинг появится, когда в записях будут указаны актрисы.</div>';
+    $('siteCount').textContent = `${sites.length} ${sites.length===1?'сайт':(sites.length>=2&&sites.length<=4?'сайта':'сайтов')}`;
+    $('siteList').innerHTML = sites.length ? sites.map(site => `<article class="entry"><div class="entry-mark"></div><div class="entry-main"><div class="entry-name">${esc(site.name)}</div><div class="entry-date">${esc(site.url)}</div></div><a class="secondary" href="${esc(site.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Открыть ↗</a><button class="secondary" data-site-delete="${site.id}" aria-label="Удалить сайт" style="padding:8px 10px">✕</button></article>`).join('') : '<div class="empty">Каталог пока пуст. Добавь любимые сайты по названию и адресу.</div>';
+    document.querySelectorAll('[data-site-delete]').forEach(btn=>btn.addEventListener('click',()=>deleteSite(btn.dataset.siteDelete)));
+    document.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>deleteEntry(btn.dataset.delete)));
+  }
+  function deleteEntry(id){if(!confirm('Удалить эту запись?'))return;entries=entries.filter(e=>e.id!==id);save();render();toast('Запись удалена');}
+  function go(tab){
+    document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===tab));
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+    if(tab==='add') $('entryDate').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+    render();
+  }
+  document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
+  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+  $('saveEntry').addEventListener('click',()=>{
+    const date=$('entryDate').value, count=Number($('entryCount').value);
+    if(!date || !Number.isInteger(count) || count<1 || count>99){toast('Проверь дату и количество');return;}
+    entries.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),date:new Date(date).toISOString(),count,actress:$('entryActress').value.trim(),note:$('entryNote').value.trim()});
+    save();$('entryCount').value=1;$('entryActress').value='';$('entryNote').value='';render();toast('Запись сохранена');go('home');
+  });
+  $('saveSite').addEventListener('click',()=>{
+    const name=$('siteName').value.trim();
+    let raw=$('siteUrl').value.trim();
+    if(!name || !raw){toast('Укажи название и адрес сайта');return;}
+    if(!/^https?:\/\//i.test(raw)) raw='https://'+raw;
+    let parsed;
+    try { parsed=new URL(raw); } catch { toast('Проверь адрес сайта'); return; }
+    if(!['http:','https:'].includes(parsed.protocol)){toast('Разрешены только HTTP- и HTTPS-ссылки');return;}
+    if(sites.some(s=>s.url.toLowerCase()===parsed.href.toLowerCase())){toast('Этот адрес уже есть в каталоге');return;}
+    sites.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,url:parsed.href});
+    saveSites();$('siteName').value='';$('siteUrl').value='';render();toast('Сайт добавлен');
+  });
+  function deleteSite(id){
+    if(!confirm('Удалить сайт из каталога?'))return;
+    sites=sites.filter(s=>s.id!==id);saveSites();render();toast('Сайт удалён');
+  }
+  $('exportBtn').addEventListener('click',()=>{
+    const backup={entries,sites};
+    const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='private-tracker-backup.json';a.click();URL.revokeObjectURL(url);
+  });
+  $('deleteAll').addEventListener('click',()=>{if(confirm('Точно удалить ВСЕ записи? Это действие нельзя отменить.')){entries=[];save();render();toast('Все записи удалены');}});
+  function showLock(){
+    const hasPin=!!localStorage.getItem(PIN_KEY);
+    $('pinSetup').classList.toggle('hidden',hasPin);
+    $('pinEnter').classList.toggle('hidden',!hasPin);
+    $('noPin').classList.add('hidden');
+    if(!hasPin){$('pinSetup').classList.remove('hidden');}
+  }
+  function openApp(){ $('lock').classList.add('hidden'); }
+  $('savePin').addEventListener('click',()=>{
+    const pin=$('newPin').value;
+    if(!/^\d{4,8}$/.test(pin)){toast('PIN должен содержать 4–8 цифр');return;}
+    localStorage.setItem(PIN_KEY,pin);openApp();toast('PIN установлен');
+  });
+  $('skipPin').addEventListener('click',()=>{localStorage.removeItem(PIN_KEY);openApp();});
+  $('unlockBtn').addEventListener('click',()=>{
+    if($('enterPin').value===localStorage.getItem(PIN_KEY)){openApp();$('enterPin').value='';}
+    else $('pinError').textContent='Неверный PIN-код';
+  });
+  $('enterPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('unlockBtn').click();});
+  $('enterApp').addEventListener('click',openApp);
+  $('changePin').addEventListener('click',()=>{
+    const pin=prompt('Введи новый PIN-код из 4–8 цифр. Оставь поле пустым, чтобы отключить PIN.');
+    if(pin===null)return;
+    if(pin==='' ){localStorage.removeItem(PIN_KEY);toast('PIN отключён');}
+    else if(/^\d{4,8}$/.test(pin)){localStorage.setItem(PIN_KEY,pin);toast('PIN изменён');}
+    else toast('Нужны 4–8 цифр');
+  });
+  $('todayLabel').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  load();loadSites();render();showLock();
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
